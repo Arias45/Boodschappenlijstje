@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boodschappenwijzer</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --paper:#F7F6F1; --ink:#19201B; --green:#0B6E4F; --yellow:#FFD23F; --red:#D7263D; --grey:#79837C; --line:#E2E1D8; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:'Archivo',system-ui,sans-serif; }
+  .wrap { max-width:560px; margin:0 auto; padding:0 16px 48px; }
+  header { padding:20px 0 12px; }
+  h1 { font-size:26px; font-weight:900; letter-spacing:-.02em; margin:0; display:inline; }
+  h1 span { color:var(--green); }
+  .sub { color:var(--grey); font-size:13px; margin-top:4px; }
+  .sticker { display:inline-block; background:var(--yellow); color:var(--ink); font-weight:800; font-size:10px;
+    padding:2px 7px; border-radius:999px; transform:rotate(-2deg); letter-spacing:.03em; white-space:nowrap; }
+  .sticker.green { background:var(--green); color:#fff; }
+  .tabs { display:flex; gap:8px; }
+  .tabs button { flex:1; padding:10px 0; border-radius:10px; border:1.5px solid var(--line); background:#fff;
+    color:var(--ink); font-weight:700; font-size:14px; font-family:inherit; cursor:pointer; }
+  .tabs button.active { background:var(--ink); border-color:var(--ink); color:#fff; }
+  .addrow { display:flex; gap:8px; margin:16px 0 14px; }
+  .addrow input { flex:1; padding:12px 14px; border-radius:10px; border:1.5px solid var(--line); font-size:15px;
+    font-family:inherit; background:#fff; outline:none; }
+  .addrow button { padding:0 18px; border-radius:10px; border:none; background:var(--green); color:#fff;
+    font-weight:800; font-size:18px; cursor:pointer; }
+  .item { display:flex; align-items:center; gap:10px; background:#fff; border:1.5px solid var(--line);
+    border-radius:10px; padding:10px 12px; margin-bottom:8px; }
+  .item .t { flex:1; font-weight:600; font-size:14px; }
+  .qty { display:flex; align-items:center; gap:8px; }
+  .qty button { width:30px; height:30px; border-radius:8px; border:1.5px solid var(--line); background:#fff;
+    font-weight:800; font-size:16px; cursor:pointer; }
+  .qty button.solid { background:var(--green); border-color:var(--green); color:#fff; }
+  .qty .n { font-family:'Space Mono',monospace; font-weight:700; min-width:18px; text-align:center; }
+  .cta { position:sticky; bottom:16px; width:100%; margin-top:20px; padding:14px 0; border-radius:12px; border:none;
+    background:var(--green); color:#fff; font-weight:800; font-size:16px; cursor:pointer;
+    box-shadow:0 4px 14px rgba(11,110,79,.3); }
+  .receipt { background:#fff; position:relative; box-shadow:0 2px 10px rgba(25,32,27,.08); border-radius:4px;
+    padding:14px 16px; margin:14px 0; }
+  .receipt::before,.receipt::after { content:""; position:absolute; left:0; right:0; height:8px;
+    background:radial-gradient(circle at 6px -2px,transparent 7px,#fff 7px); background-size:14px 8px; background-repeat:repeat-x; }
+  .receipt::before { top:-7px; transform:rotate(180deg); }
+  .receipt::after { bottom:-7px; }
+  .rhead { width:100%; background:none; border:none; padding:0; text-align:left; cursor:pointer; font-family:inherit; color:inherit; }
+  .rtop { display:flex; justify-content:space-between; align-items:center; }
+  .rname { display:flex; align-items:center; gap:10px; font-weight:800; font-size:16px; }
+  .dot { width:10px; height:10px; border-radius:999px; display:inline-block; }
+  .mono { font-family:'Space Mono',ui-monospace,monospace; }
+  .total { font-weight:700; font-size:17px; }
+  .rsub { display:flex; justify-content:space-between; margin-top:4px; font-size:12.5px; color:var(--grey); }
+  .lines { margin-top:12px; border-top:1.5px dashed var(--line); padding-top:10px; font-size:12.5px; }
+  .line { margin-bottom:7px; }
+  .lr { display:flex; justify-content:space-between; gap:8px; }
+  .hint { color:var(--grey); font-size:11px; }
+  .deal { color:var(--red); font-size:12px; display:flex; justify-content:space-between; }
+  .sum { display:flex; justify-content:space-between; border-top:1.5px dashed var(--line); margin-top:8px;
+    padding-top:8px; font-weight:700; font-size:15px; }
+  .banner { background:var(--ink); color:#fff; border-radius:14px; padding:14px 16px; margin:18px 0; font-size:14px; line-height:1.5; }
+  .muted { font-size:11.5px; color:var(--grey); margin-top:16px; line-height:1.5; }
+  .center { text-align:center; color:var(--grey); padding:48px 0; font-size:15px; }
+  .spin { width:28px; height:28px; border:3px solid var(--line); border-top-color:var(--green); border-radius:999px;
+    margin:0 auto 12px; animation:spin .8s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion:reduce){ *{ animation:none!important; transition:none!important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Boodschappen<span>wijzer</span></h1>
+    <span class="sticker" id="badge">LIVE</span>
+    <div class="sub" id="sub">Prijsdata laden…</div>
+  </header>
+  <div class="tabs" id="tabs" hidden>
+    <button id="tabLijst" class="active">Lijstje</button>
+    <button id="tabResultaat">Vergelijking</button>
+  </div>
+  <div id="app"><div class="center"><div class="spin"></div>Prijsdata laden (±10 MB, even geduld)…</div></div>
+</div>
+
+<script>
+"use strict";
+const PRICES_URL = "https://raw.githubusercontent.com/supermarkt/checkjebon/main/data/supermarkets.json";
+const OFFERS_URL = "offers.json"; // door GitHub Actions gevuld
+const META = {
+  ah:{name:"Albert Heijn",color:"#00A0E2"}, jumbo:{name:"Jumbo",color:"#EEB717"},
+  lidl:{name:"Lidl",color:"#0050AA"}, plus:{name:"PLUS",color:"#EE7203"},
+  dirk:{name:"Dirk",color:"#E30613"}, dekamarkt:{name:"DekaMarkt",color:"#C8102E"},
+  hoogvliet:{name:"Hoogvliet",color:"#004B93"}, spar:{name:"SPAR",color:"#00693C"},
+  vomar:{name:"Vomar",color:"#F39200"}, poiesz:{name:"Poiesz",color:"#FFD500"},
+  aldi:{name:"Aldi",color:"#00005F"}, ekoplaza:{name:"EkoPlaza",color:"#4C7C2E"},
+};
+const eur = n => "€ " + n.toFixed(2).replace(".", ",");
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const esc = w => w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+const escH = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// ── State ────────────────────────────────────────────────────
+let stores = null, offers = [], offersUpdated = null;
+let list = [
+  {id:1, term:"halfvolle melk", qty:2},
+  {id:2, term:"volkoren brood", qty:1},
+  {id:3, term:"kipfilet", qty:1},
+];
+let nextId = 4, view = "lijst", expanded = null;
+
+// ── Matching (zelfde aanpak als checkjebon-js, met heel-woord-voorkeur) ──
+function matchScore(query, name){
+  const q = norm(query).trim(), n = norm(name);
+  if(!q) return null;
+  if(n === q) return 0;
+  const words = q.split(/\s+/);
+  if(words.every(w => new RegExp(`(^|[^a-z])${esc(w)}([^a-z]|$)`).test(n))) return 50 + n.length;
+  if(words.every(w => n.includes(w))) return 100 + n.length;
+  let i = 0; const t = q.replace(/\s+/g,"");
+  for(const ch of n) if(ch === t[i]) i++;
+  return i === t.length ? 1000 + n.length : null;
+}
+function bestMatch(query, products){
+  let best = null;
+  for(const p of products){
+    const s = matchScore(query, p.n);
+    if(s == null) continue;
+    if(!best || s < best.s || (s === best.s && p.p < best.p.p)) best = {s, p};
+  }
+  return best ? best.p : null;
+}
+
+// ── Aanbiedingen koppelen (benadering!) ──────────────────────
+// Een aanbieding geldt vaak voor een groep ("Alle Calvé pindakaas"); we
+// koppelen op woordoverlap tussen actietitel en productnaam/zoekterm.
+function findOffer(storeCode, productName, term){
+  const pw = new Set(norm(productName).split(/[^a-z0-9]+/).filter(w => w.length >= 4));
+  const tw = new Set(norm(term).split(/[^a-z0-9]+/).filter(w => w.length >= 4));
+  let best = null;
+  for(const o of offers){
+    if(o.store !== storeCode) continue;
+    const ow = norm(o.title).split(/[^a-z0-9]+/).filter(w => w.length >= 4);
+    let hitsP = 0, hitsT = 0, long = false;
+    for(const w of ow){
+      if(pw.has(w)){ hitsP++; if(w.length >= 6) long = true; }
+      if(tw.has(w)) hitsT++;
+    }
+    const score = hitsP * 2 + hitsT + (long ? 1 : 0);
+    if((hitsP >= 2 || (hitsP >= 1 && long) || hitsT >= 1) && (!best || score > best.score))
+      best = {score, o};
+  }
+  return best ? best.o : null;
+}
+function applyOffer(unitPrice, qty, offer){
+  const normal = unitPrice * qty;
+  if(!offer) return {total: normal, deal: null};
+  const m = offer.mechanism || {type:"unknown"};
+  let total = normal;
+  if(m.type === "x_plus_y"){
+    const group = m.buy + m.free;
+    total = (Math.floor(qty / group) * m.buy + (qty % group)) * unitPrice;
+  } else if(m.type === "second_half"){
+    total = (Math.floor(qty / 2) * 1.5 + qty % 2) * unitPrice;
+  } else if(m.type === "percent"){
+    total = normal * (1 - m.value);
+  } else if(m.type === "multi_price" && qty >= m.count){
+    total = Math.floor(qty / m.count) * m.price + (qty % m.count) * unitPrice;
+  } else {
+    return {total: normal, deal: null}; // onbekend mechanisme → niet toepassen
+  }
+  if(total >= normal) return {total: normal, deal: null};
+  return {total, deal: offer};
+}
+
+// ── Vergelijken & splitsen ───────────────────────────────────
+function storeBasket(store){
+  let total = 0; const lines = [], missing = [];
+  for(const item of list){
+    const m = bestMatch(item.term, store.d);
+    if(!m){ missing.push(item); continue; }
+    const offer = findOffer(store.n, m.n, item.term);
+    const {total: cost, deal} = applyOffer(m.p, item.qty, offer);
+    total += cost;
+    lines.push({item, match:m, cost, normal:m.p * item.qty, deal});
+  }
+  return {code: store.n, meta: META[store.n] || {name: store.n, color:"#79837C"},
+          total, lines, missing, lineMap:Object.fromEntries(lines.map(l => [l.item.id, l]))};
+}
+function bestSplit(baskets){
+  let best = null;
+  for(let i = 0; i < baskets.length; i++) for(let j = i + 1; j < baskets.length; j++){
+    const A = baskets[i], B = baskets[j];
+    let total = 0, ok = true; const assign = {[A.code]:[], [B.code]:[]};
+    for(const item of list){
+      const la = A.lineMap[item.id], lb = B.lineMap[item.id];
+      if(!la && !lb){ ok = false; break; }
+      if(!lb || (la && la.cost <= lb.cost)){ total += la.cost; assign[A.code].push(la); }
+      else { total += lb.cost; assign[B.code].push(lb); }
+    }
+    if(ok && (!best || total < best.total)) best = {codes:[A.code, B.code], total, assign};
+  }
+  return best;
+}
+
+// ── UI ───────────────────────────────────────────────────────
+const app = document.getElementById("app");
+function render(){
+  document.getElementById("tabLijst").className = view === "lijst" ? "active" : "";
+  document.getElementById("tabResultaat").className = view === "resultaat" ? "active" : "";
+  app.innerHTML = view === "lijst" ? renderLijst() : renderResultaat();
+  bind();
+}
+function renderLijst(){
+  let h = `<div class="addrow"><input id="inp" placeholder="Bijv. 'halfvolle melk' of 'pindakaas'">
+           <button id="add">+</button></div>`;
+  if(!list.length) h += `<div class="center">Je lijstje is leeg. Typ een product en tik op +.</div>`;
+  for(const it of list){
+    h += `<div class="item"><div class="t">${escH(it.term)}</div><div class="qty">
+      <button data-dec="${it.id}">−</button><span class="n">${it.qty}</span>
+      <button class="solid" data-inc="${it.id}">+</button></div></div>`;
+  }
+  if(list.length) h += `<button class="cta" id="go">Vergelijk bij ${stores.length} winkels →</button>`;
+  return h;
+}
+function renderResultaat(){
+  if(!list.length) return `<div class="center">Voeg eerst producten toe aan je lijstje.</div>`;
+  const baskets = stores.map(storeBasket)
+    .sort((a,b) => a.missing.length - b.missing.length || a.total - b.total);
+  const split = list.length >= 2 ? bestSplit(baskets) : null;
+  const complete = baskets.find(b => !b.missing.length);
+  const saving = split && complete ? complete.total - split.total : 0;
+  let h = "";
+  if(split && saving > 0.005){
+    h += `<div class="banner"><span class="sticker">SLIM SPLITSEN</span><br>
+      Verdeel over <b>${escH(META[split.codes[0]]?.name || split.codes[0])}</b> en
+      <b>${escH(META[split.codes[1]]?.name || split.codes[1])}</b>:
+      <span class="mono" style="font-weight:700">${eur(split.total)}</span> —
+      <span style="color:var(--yellow);font-weight:700">${eur(saving)} goedkoper</span>
+      dan de beste enkele winkel.</div>`;
+  }
+  baskets.forEach((b, rank) => {
+    const open = expanded === b.code, ok = !b.missing.length;
+    const bonus = b.lines.reduce((s,l) => s + (l.normal - l.cost), 0);
+    h += `<div class="receipt" style="opacity:${ok ? 1 : .75}">
+      <button class="rhead" data-x="${b.code}">
+        <div class="rtop"><div class="rname"><span class="dot" style="background:${b.meta.color}"></span>
+          ${escH(b.meta.name)} ${rank === 0 && ok ? '<span class="sticker green">GOEDKOOPST</span>' : ''}</div>
+          <div class="mono total">${eur(b.total)}</div></div>
+        <div class="rsub"><span>${bonus > 0.005 ? `<span style="color:var(--red);font-weight:700">bonusvoordeel ≈ ${eur(bonus)}</span>` : ''}
+          ${bonus > 0.005 && !ok ? ' · ' : ''}${!ok ? `${b.missing.length} niet gevonden` : ''}</span>
+          <span>${open ? 'verberg bon ▲' : 'bekijk bon ▼'}</span></div>
+      </button>`;
+    if(open){
+      h += `<div class="lines mono">`;
+      for(const l of b.lines){
+        h += `<div class="line"><div class="lr"><span>${l.item.qty}× ${escH(l.match.n)}</span>
+          <span>${eur(l.cost)}</span></div>
+          <div class="hint">&nbsp;&nbsp;↳ "${escH(l.item.term)}" · ${escH(l.match.s || '')} · ${eur(l.match.p)}/st</div>`;
+        if(l.deal) h += `<div class="deal"><span>&nbsp;&nbsp;✦ ${escH(l.deal.deal_text || l.deal.title)}</span>
+          <span>−${eur(l.normal - l.cost)}</span></div>`;
+        h += `</div>`;
+      }
+      for(const it of b.missing) h += `<div class="hint">✕ "${escH(it.term)}" — geen match</div>`;
+      h += `<div class="sum"><span>TOTAAL</span><span>${eur(b.total)}</span></div></div>`;
+    }
+    h += `</div>`;
+  });
+  h += `<div class="muted">Prijzen: Checkjebon.nl (dagelijks). Aanbiedingen: eigen scraper${offersUpdated ?
+    `, laatst bijgewerkt ${new Date(offersUpdated).toLocaleString("nl-NL")}` : " (nog geen offers.json gevonden)"}.
+    Koppeling van acties aan producten is een benadering (✦) — controleer de bon in de winkel-app voor je gaat.</div>`;
+  return h;
+}
+function bind(){
+  document.querySelectorAll("[data-inc]").forEach(b => b.onclick = () => { setQty(+b.dataset.inc, +1); });
+  document.querySelectorAll("[data-dec]").forEach(b => b.onclick = () => { setQty(+b.dataset.dec, -1); });
+  document.querySelectorAll("[data-x]").forEach(b => b.onclick = () => {
+    expanded = expanded === b.dataset.x ? null : b.dataset.x; render();
+  });
+  const add = document.getElementById("add"), inp = document.getElementById("inp");
+  if(add){ add.onclick = doAdd; inp.onkeydown = e => { if(e.key === "Enter") doAdd(); }; }
+  const go = document.getElementById("go");
+  if(go) go.onclick = () => { view = "resultaat"; render(); };
+}
+function doAdd(){
+  const inp = document.getElementById("inp"), t = inp.value.trim();
+  if(!t) return;
+  list.push({id: nextId++, term: t, qty: 1});
+  render();
+}
+function setQty(id, d){
+  const it = list.find(x => x.id === id);
+  if(!it) return;
+  it.qty += d;
+  if(it.qty <= 0) list = list.filter(x => x.id !== id);
+  render();
+}
+document.getElementById("tabLijst").onclick = () => { view = "lijst"; render(); };
+document.getElementById("tabResultaat").onclick = () => { view = "resultaat"; render(); };
+
+// ── Init ─────────────────────────────────────────────────────
+Promise.allSettled([
+  fetch(PRICES_URL).then(r => { if(!r.ok) throw 0; return r.json(); }),
+  fetch(OFFERS_URL).then(r => { if(!r.ok) throw 0; return r.json(); }),
+]).then(([p, o]) => {
+  if(p.status !== "fulfilled"){
+    app.innerHTML = `<div class="center">Prijsdata kon niet geladen worden.<br>
+      Controleer je internetverbinding en herlaad de pagina.</div>`;
+    return;
+  }
+  stores = p.value.filter(s => s.d && s.d.length);
+  if(o.status === "fulfilled"){
+    offers = o.value.offers || [];
+    offersUpdated = o.value.updated || null;
+  }
+  document.getElementById("sub").textContent =
+    `Dagprijzen van ${stores.length} supermarkten · ${offers.length} aanbiedingen geladen`;
+  document.getElementById("tabs").hidden = false;
+  render();
+});
+</script>
+</body>
+</html>
